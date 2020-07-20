@@ -1,3 +1,6 @@
-# Kevin Kelly![](S:/DATA/KevinKellyPhoto.jpg)
-Location: Redlands, California, USA. Github id: @kevinmkelly  
+# Kevin Kelly
+
+<img src="https://github.com/opengeospatial/GGXF/blob/master/_images/team/KevinKellyPhoto.JPG" width="200" align="right" alt="Kevin Kelly" />
+Location: Redlands, California, USA. Github id: @kevinmkelly 
+
 I am a geodesist with Esri in Redlands, California where I research and help design geodetic applications and tools for the ArcGIS software. Currently, I have been working on dynamic datum applications and tools, specifically time-dependent datum transformations and point trajectory models. I have been involved in several ISO/OGC geodetic standards working groups: ISO 19111 – Referencing by coordinates; ISO 19162 – Well-known text representation of coordinate reference systems; ISO 19127 – Geodetic register and ISO 19161 – Part 1: International terrestrial reference system (ITRS). I am also the director of the IAG International Digital Elevation Model Service (IDEMS). My experience spans over 40 years in hydrography, geodesy, surveying and most recently, geographic information systems. I have held the posts of Manager of Geodetic Services for the Province of Ontario, Canada, Chief Geodesist for the Kingdom of Saudi Arabia's Military Survey Department and Senior Project Surveyor for The Keith Companies and Stantec. I received a Master of Applied Science in Geodesy from the University of Toronto, Canada and an Honors Diploma in Hydrographic Surveying Technology from Humber College in Toronto. I am also a licensed Geodetic Surveyor in the Province of Ontario, Canada.
