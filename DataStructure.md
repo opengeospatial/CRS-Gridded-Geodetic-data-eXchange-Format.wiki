@@ -1,0 +1,150 @@
+# Data structure pros & cons
+
+[Issue #28](https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format/issues/28)
+discusses two approaches for storing parameters in a netCDF file.
+This wiki page lists the pros & cons.
+Please feel free to edit for adding counter-arguments, _etc._
+Note that this page intentionally omits arguments about performance
+because we have not done any benchmark for supporting a layout or the other.
+
+## Layout 1: all parameters in a single variable
+
+Example (simplified):
+
+```
+group: Canada {
+  dimensions:
+    parameter = 4 ;
+
+  // group attributes:
+    :parameters.0.parameterName = "latitudeOffset" ;
+    :parameters.0.angleUnit = "arc-second" ;
+    :parameters.1.parameterName = "longitudeOffset" ;
+    :parameters.1.angleUnit = "arc-second" ;
+    :parameters.2.parameterName = "latitudeOffsetUncertainty" ;
+    :parameters.2.lengthUnit = "metre" ;
+    :parameters.3.parameterName = "longitudeOffsetUncertainty" ;
+    :parameters.3.lengthUnit = "metre" ;
+
+  group: East {
+    dimensions:
+      i = 529 ;
+      j = 241 ;
+    variables:
+      float data(j, i, parameter) ;
+
+  group: West {
+    dimensions:
+      i = 500 ;
+      j = 250 ;
+    variables:
+      float data(j, i, parameter) ;
+```
+
+### Pros
+
+* Reading the first lines of the header tell us what the whole file contains.
+* Enforce the same structure in all sub-groups (`East` and `West` in above example).
+* Units of measurement (or other attributes) declared only once, in the header.
+
+### Cons
+
+* Introduce an indirection level:
+  * Parameter name, unit, _etc._ are not directly on the variable declaration.
+  * The content of `data` can be understood only by parsing global attributes using a naming convention.
+  * Naming convention is more fragile than attributes associated directly to the variable.
+* This is an uncommon way to store data in a netCDF file:
+  * Software that are not GGXF-aware may have more difficulties to display those data.
+  * Human readers not familiar with GGXF may need more effort for understanding the data.
+  * Developers may need to do more work for resolving the indirection level in reading `data`.
+* Mapping from parameters to CRS axes is ambiguous.
+  How do we know that `latitudeOffset` contains the values for the first CRS axis?
+  * We could match parameter name with CRS axis name, but this is fragile.
+  * We could assume that parameters are listed in the same order than CRS axes,
+    but how do we know that `latitudeOffsetUncertainty` is the beginning
+    of a new set of parameters to associate to CRS axes and not a standalone parameter?
+
+
+
+## Layout 2: a variable for each parameters with all CRS axes together
+
+**Goal:** establish a formal relationship between parameters such as "latitude offset" and CRS axes.
+A straightforward and unambiguous mechanism could be to assign a netCDF dimension to axis index.
+Every parameters for which there is one value per CRS axis should have an axis dimension.
+In a two-dimensional grid, we would have a 3-dimensional netCDF variable such as `float offset(j, i, axis)`.
+In a three-dimensional grid, we would have a 4-dimensional netCDF variable such as `float offset(k, j, i, axis)`, _etc._
+(note that grid dimension is independent of CRS dimension).
+The axis dimension is always last in the list of netCDF dimensions.
+
+Example (simplified):
+
+```
+group: Canada {
+  dimensions:
+    axis = 2 ;
+
+  group: East {
+    dimensions:
+      i = 529 ;
+      j = 241 ;
+    variables:
+      float offset(j, i, axis) ;
+          offset:unit = "arc-second" ;
+      float uncertainty(j, i, axis) ;
+          uncertainty:unit = "metre" ;
+
+  group: West {
+    dimensions:
+      i = 500 ;
+      j = 250 ;
+    variables:
+      float offset(j, i, axis) ;
+          offset:unit = "arc-second" ;
+      float uncertainty(j, i, axis) ;
+          uncertainty:unit = "metre" ;
+```
+
+### Pros
+
+* Closer to the common pattern in netCDF files:
+  * Software/human would probably display/understand those data with less effort.
+  * Would allow us to also leverage existing practices for data packing, _etc._
+* No need for the indirection level introduced by the `parameters` attributes.
+  * Important information is attached directly on the variable
+    (instead of global attribute fetched by naming convention).
+* Unambiguous relationship between parameter values and CRS axes.
+
+
+### Cons
+
+* Nothing force data producers to use a consistent set of variables in all sub-groups.
+* Units of measurement (or other attributes) is repeated in each variable
+  and could be inconsistent between two sub-groups.
+* Can not determine easily the content of the whole file;
+  we have to inspect and combine the content of each sub-group.
+  * Counter-argument: could be addressed by discovery metadata.
+
+
+### Discovery metadata
+
+This is a little bit orthogonal with the data structure discussion.
+But to illustrate how the last "con" could be mitigated,
+below is what may look like ISO 19115-like discovery metadata
+(actual metadata can be much richer than this example):
+
+```
+// global attributes
+:metadata.identificationInfo.citation.title = "National Transformation v2.0" ;
+:metadata.identificationInfo.extent.description = "Canada" ;
+:metadata.identificationInfo.extent.geographicElement.westBoundLongitude = … ;
+:metadata.identificationInfo.extent.geographicElement.eastBoundLongitude = … ;
+:metadata.identificationInfo.extent.geographicElement.southBoundLatitude = … ;
+:metadata.identificationInfo.extent.geographicElement.northBoundLatitude = … ;
+:metadata.contentInfo.extent.attributeGroup.attribute[0].description = "Offset" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[0].units = "arc-second" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[1].description = "Offset uncertainty" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[1].units = "metre" ;
+```
+
+Those metadata are only for informative purposes (discovery) and are not expected to be used for processing.
+The authoritative values for processing purposes are the attributes associated to variables.
