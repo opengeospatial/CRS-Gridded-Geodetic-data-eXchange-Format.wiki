@@ -148,3 +148,9 @@ below is what may look like ISO 19115-like discovery metadata
 
 Those metadata are only for informative purposes (discovery) and are not expected to be used for processing.
 The authoritative values for processing purposes are the attributes associated to variables.
+
+**Note** Issue #30 also discusses the use of parameter metadata in the file header, in this case to ensure consistency in the definition of metadata across grids.  The file header metadata describes the the characteristics of a parameter whenever it is used in the GGXF file.  This includes units, description (if it needs it), uncertainty measure etc.
+
+The parameter definition in a group defines which parameters are actually defined in that group.  This could include allocation to variables as described above.  It would not include units, etc as these must be consistent through the file (I believe).  In issue #30 the group metadata is in a groupParameters attribute, as opposed to the parameters attribute in the file header.  
+
+To simplify the commonest use case (GGXF has just one group) the groupParameters attribute could be optional - the default would be all parameters as defined in the file header.
