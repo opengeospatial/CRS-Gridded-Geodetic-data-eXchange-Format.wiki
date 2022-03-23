@@ -1,6 +1,6 @@
 # Geographic 2D offsets with accuracy
 
-An example of geographic offsets in YAML format is given in annex E.2 of GGXF draft 0.91.
+An example of geographic offsets in YAML format is given in annex E.3 of GGXF draft 0.91.
 This page shows how it may look like in a netCDF file.
 This example uses layout 2 of [Data Structure](./DataStructure) page.
 For brevity, not all metadata are reproduced below because the intend is to focus on the way parameters are structured.
@@ -49,8 +49,10 @@ netcdf GeographicOffsetsExample {
             variables:
                 float offset(j, i, axis)
                     offset:units = "arc-second"
+                    // Other attributes ('unitSiRatio', etc.) omitted for brevity.
                 float offsetUncertainty(j, i, axis)
                     offset:units = "metre"
+                    // Other attributes ('unitSiRatio', etc.) omitted for brevity.
         }
 
         group: CAeast {
@@ -64,8 +66,10 @@ netcdf GeographicOffsetsExample {
             variables:
                 float offset(j, i, axis)
                     offset:units = "arc-second"
+                    // Other attributes ('unitSiRatio', etc.) omitted for brevity.
                 float offsetUncertainty(j, i, axis)
                     offset:units = "metre"
+                    // Other attributes ('unitSiRatio', etc.) omitted for brevity.
 
             // Nested groups omitted for brevity.
         }

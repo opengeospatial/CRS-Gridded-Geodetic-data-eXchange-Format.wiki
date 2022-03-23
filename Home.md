@@ -5,6 +5,7 @@ Pages:
 * Examples:
   * [Geoid Model Example](./GeoidModel)
   * [Geographic 2D offsets with accuracy](./GeographicOffsets)
+  * [Velocity grid](./VelocityGrid)
 
 The following closed issues also have useful information:
 

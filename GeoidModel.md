@@ -43,6 +43,7 @@ netcdf GeoidModelExample {
             float geoidHeight(j, i)
                 geoidHeight:long_name = "SA geoid 2010"
                 geoidHeight:units = "metre"
+                // Other attributes ('unitSiRatio', etc.) omitted for brevity.
     }
 }
 ```
