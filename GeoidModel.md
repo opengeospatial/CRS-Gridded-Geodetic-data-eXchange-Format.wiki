@@ -17,7 +17,7 @@ netcdf GeoidModelExample {
 
 // global attributes:
     :conventions = "GGXF-1.0"
-    :title = "Geoid Model example"
+    :title = "Geoid Model"
     :comment = "hybrid geoid"
     :geospatial_lat_min = -34.89
     :geospatial_lat_max = -22.13
@@ -26,6 +26,9 @@ netcdf GeoidModelExample {
     :institution = "National Geospatial Information"
 
     // Other attributes (in particular CRS definitions) omitted for brevity.
+    // A key information is that the target CRS has only one dimension, so
+    // the axis on which to assign values from the "geoidHeight" parameter
+    // is unambiguous. Consequently an 'axis' dimension is not needed here.
 
     group: SA_geoid_2010 {
         // group attributes:
