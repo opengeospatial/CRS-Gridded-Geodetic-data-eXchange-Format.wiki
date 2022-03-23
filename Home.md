@@ -3,9 +3,10 @@ Welcome to the GGXF wiki!
 Pages:
 * [Data structure pros & cons](./DataStructure)
 * Examples:
-  * [Geoid Model Example](./GeoidModel)
+  * [Geoid model](./GeoidModel)
   * [Geographic 2D offsets with accuracy](./GeographicOffsets)
   * [Velocity grid](./VelocityGrid)
+  * [Deformation model](./DeformationModel)
 
 The following closed issues also have useful information:
 
