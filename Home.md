@@ -1,11 +1,13 @@
 Welcome to the GGXF wiki!
 
 Pages:
-* [Data structure pros & cons](https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format/wiki/DataStructure)
+* [Data structure pros & cons](./DataStructure)
+* Examples:
+  * [Geoid Model Example](./GeoidModel)
 
 The following closed issues also have useful information:
 
-* [issue #4](https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format/issues/6) brief discussion user (producer, developer) requirements for GGXF 
+* [issue #4](https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format/issues/6) brief discussion user (producer, developer) requirements for GGXF
 
 * [issue #6](https://github.com/opengeospatial/CRS-Gridded-Geodetic-data-eXchange-Format/issues/6) detailed proposal by Martin for specification of many aspects of GGXF plus follow up comments covering interpolation, continuity, multiple grids, parent/child grid relationship and constraints, CRS options, etc.
 
