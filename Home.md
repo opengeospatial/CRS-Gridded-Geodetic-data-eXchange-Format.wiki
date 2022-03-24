@@ -2,11 +2,7 @@ Welcome to the GGXF wiki!
 
 Pages:
 * [Data structure pros & cons](./DataStructure)
-* Examples:
-  * [Geoid model](./GeoidModel)
-  * [Geographic 2D offsets with accuracy](./GeographicOffsets)
-  * [Velocity grid](./VelocityGrid)
-  * [Deformation model](./DeformationModel)
+* [Examples using layout 2](./NetcdfExamplesLayout2)
 
 The following closed issues also have useful information:
 
