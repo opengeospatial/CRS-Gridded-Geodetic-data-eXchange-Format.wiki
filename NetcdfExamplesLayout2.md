@@ -1,3 +1,71 @@
+# NetCDF layout proposal
+
+The proposal described in this page follows the following principles:
+
+* The affine transform matrix (including the last [0 0 … 1] row) shall be square.
+* Let _gdd_ (for "grid domain dimension") the number of dimensions of the interpolation CRS.
+  The number of rows and columns in the affine transform matrix shall be _gdd_ + 1 (for the translation column).
+* NetCDF variables shall have at least _gdd_ netCDF dimensions. But they may have more:
+  * NetCDF variables with exactly _gdd_     netCDF dimensions provide **scalar** values at each grid node.
+  * NetCDF variables with exactly _gdd_ + 1 netCDF dimensions provide **vector** values at each grid node.
+  * NetCDF variables with exactly _gdd_ + 2 netCDF dimensions provide **matrix** values at each grid node (if useful).
+  * It is theoretically possible to continue with +3, +4, _etc._ for tensors.
+* Using a netCDF variables is a two steps process:
+  * The first _gdd_ netCDF dimensions are used for locating the grid cell.
+  * The remaining netCDF dimensions (if any) identify a value in the vector (or matrix, tensor, …).
+
+For example if the interpolation CRS has 2 geodetic dimensions,
+then netCDF variables shall have at least 2 netCDF dimensions.
+In this page those dimensions are named:
+
+* _i_ for the column index in the grid.
+* _j_ for the row index in the grid.
+
+For vector data, an additional netCDF dimension needs tp be added.
+This page uses _axis_ as the netCDF dimension name.
+However the GGXF specification does not need to enforce any particular naming convention for those dimensions.
+What matter is their order, not their name. In a netCDF file, dimensions are listed in what looks like a reverse order
+(technically, dimensions are listed from slowest varying index to fastest varying index in a row-major array layout).
+For example `parameter(k, j, i)` where _k_ is the grid plane (in 3D case), _j_ is the grid row and _i_ is the grid column.
+
+Parameters can be classified as scalar data or vector data as desired.
+The classification is defined by the operation method.
+For example:
+
+* A _Geoid model_ operation method may declare that data are scalar values to be subtracted from the heights.
+* A _Geographic offset_ operation method may declare that data are vectors to be added to source coordinates.
+
+The classification as scalar or vector should follow _mathematical meaning_ instead of storage tricks.
+If an operation method is conceptually adding a displacement vector to a position, then those data should be stored as vectors.
+Uncertainties can also be view as vectors, because they can be interpreted as the absolute values of maximal offset vectors.
+Vectors are defined in some mathematical space, and in this proposal the mathematical space is defined by the CRS.
+
+The above paragraph does not mean that we support only Euclidean algebra,
+such as adding an offset vector to a position by adding each term with the simple `+` operator.
+The formulas to use for computing geometric properties depend on the CRS or on the operation method.
+This is consistent with current situation with ISO 19111 model:
+in a projected CRS we can use (in a small domain of validity)
+the Pythagorian formula for computing a distance between points,
+but in a geographic CRS we need to use different formulas.
+The same applies to GGXF: the way to add an offset vector to a position depends on the CRS and on the operation method.
+
+This proposal extends the concept of _coordinate tuple_ defined in ISO 19111:
+
+> **tuple:** ordered list of values.
+>
+> **coordinate tuple:** tuple composed of coordinates.
+> The number of coordinates in the coordinate tuple equals the dimension of the coordinate system;
+> the order of coordinates in the coordinate tuple is identical to the order of the axes of the coordinate system.
+
+The vectors in this proposal could be described as below (for example):
+
+**offset tuple:** tuple composed of differences in coordinate values.
+The number of values in the offset tuple equals the number of coordinates in the coordinate tuples;
+the order of values in the offset tuple is identical to the order of the coordinates in the coordinate tuples.
+
+
+
+
 # NetCDF file structure examples
 
 Examples in YAML format are given in annex E.2 to E.5 of GGXF draft 0.91.
