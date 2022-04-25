@@ -66,6 +66,62 @@ the order of values in the offset tuple is identical to the order of the coordin
 
 
 
+# Axis variable
+
+In netCDF files, the _variable_ names are independent of the _dimension_ names.
+But according CF-convention, sometime variables intentionally have the same name than their dimension.
+Example:
+
+```
+dimensions:
+    latitude  = 180
+    longitude = 360
+
+variables:
+    float latitude(latitude)
+    float longitude(longitude)
+    float height(latitude, longitude)
+```
+
+By CF-convention, variables named as their dimension (`latitude` and `longitude` in above exemple)
+give the mapping from grid indices to some external space (geodetic coordinates in above example).
+For example the elevation value given by `height[10, 20]`
+is located at the geodetic coordinates (`latitude[10]`, `longitude[20]`).
+
+In GGXF file we use affine transforms instead of CF-convention.
+Affine transforms are flexible (they can express axes swapping, reversal of axis directions, _etc._),
+can be concatenated efficiently (with matrix multplications) in a chain of ISO 19111 Coordinate Operations,
+and can be inverted efficiently (by contrast, CF-convention requires relatively costly searches in the array).
+However the CF-convention is still useful for mapping _grid_ indices to _CRS axis_ indices.
+I propose that GGXF files have an `axis` variable of the same name than the `axis` dimension.
+This variable contains the indices of the CRS axes to use. Advantages are:
+
+* Allow to use a subset of CRS axes.
+* Allow producers to use a canonical axis ordering (e.g. longitude, latitude) if they really want.
+
+Example: suppose a transformation from some legacy datum to WGS 84.
+Suppose that the target CRS is ESPG:4326 with (latitude, longitude)
+axis order as mandated by EPSG definition.
+Suppose that the producer wants to store offset values in (longitude, latitude) axis order.
+The header could be as below:
+
+
+```
+dimensions:
+    i = 100
+    j = 200
+    axis = 2
+
+variables:
+    axis(axis)
+        axis:crs = "targetCRS"
+    offset(j, i, axis)
+
+axis = 1, 0
+```
+
+
+
 # NetCDF file structure examples
 
 Examples in YAML format are given in annex E.2 to E.5 of GGXF draft 0.91.
@@ -115,10 +171,14 @@ netcdf GeoidModelExample {
         dimensions:
             i = 409
             j = 313
-            // In this example, there is no 'axis' dimension.
+            axis = 1
 
         variables:
-            float geoidHeight(j, i)
+            axis(axis)
+                axis::crs = "targetCRS"
+                // Contains only one value, which is 0.
+
+            float geoidHeight(j, i, axis)
                 geoidHeight:long_name = "SA geoid 2010"
                 geoidHeight:units = "metre"
                 // Other attributes ('unitSiRatio', etc.) omitted for brevity.
@@ -155,6 +215,11 @@ netcdf GeographicOffsetsExample {
     group: National_Transformation_v2_0 {
         dimensions:
             axis = 2
+
+        variables:
+            axis(axis)
+                axis::crs = "targetCRS"
+                // Values would be {1,0} is (longitude, latitude) axis order is desired.
 
         group: CAwest {
             // group attributes:
@@ -252,6 +317,8 @@ netcdf VelocityGrid {
             j = 157
 
         variables:
+            axis(axis)
+                axis::crs = "targetCRS"
             float velocity(j, i, axis)
                 velocity:units = "m/yr"
                 // Other attributes ('unitSiRatio', etc.) omitted for brevity.
@@ -300,6 +367,8 @@ netcdf DeformationModel {
                 j = 67
 
             variables:
+                axis(axis)
+                    axis::crs = "targetCRS"
                 float displacement(j, i, axis)
                     displacement:units = "metre"
                     // Other attributes ('unitSiRatio', etc.) omitted for brevity.
