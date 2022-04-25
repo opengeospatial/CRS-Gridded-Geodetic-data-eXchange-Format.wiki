@@ -3,15 +3,15 @@
 The proposal described in this page follows the following principles:
 
 * The affine transform matrix (including the last [0 0 … 1] row) shall be square.
-* Let _gdd_ (for "grid domain dimension") the number of dimensions of the interpolation CRS.
-  The number of rows and columns in the affine transform matrix shall be _gdd_ + 1 (for the translation column).
-* NetCDF variables shall have at least _gdd_ netCDF dimensions. But they may have more:
-  * NetCDF variables with exactly _gdd_     netCDF dimensions provide **scalar** values at each grid node.
-  * NetCDF variables with exactly _gdd_ + 1 netCDF dimensions provide **vector** values at each grid node.
-  * NetCDF variables with exactly _gdd_ + 2 netCDF dimensions provide **matrix** values at each grid node (if useful).
+* Let dim(_G_) (for "grid domain dimension") the number of dimensions of the interpolation CRS.
+  The number of rows and columns in the affine transform matrix shall be dim(_G_) + 1 (for the translation column).
+* NetCDF variables shall have at least dim(_G_) netCDF dimensions. But they may have more:
+  * NetCDF variables with exactly dim(_G_)     netCDF dimensions provide **scalar** values at each grid node.
+  * NetCDF variables with exactly dim(_G_) + 1 netCDF dimensions provide **vector** values at each grid node.
+  * NetCDF variables with exactly dim(_G_) + 2 netCDF dimensions provide **matrix** values at each grid node (if useful).
   * It is theoretically possible to continue with +3, +4, _etc._ for tensors.
 * Using a netCDF variables is a two steps process:
-  * The first _gdd_ netCDF dimensions are used for locating the grid cell.
+  * The first dim(_G_) netCDF dimensions are used for locating the grid cell.
   * The remaining netCDF dimensions (if any) identify a value in the vector (or matrix, tensor, …).
 
 For example if the interpolation CRS has 2 geodetic dimensions,
@@ -21,7 +21,7 @@ In this page those dimensions are named:
 * _i_ for the column index in the grid.
 * _j_ for the row index in the grid.
 
-For vector data, an additional netCDF dimension needs tp be added.
+For vector data, an additional netCDF dimension needs to be added.
 This page uses _axis_ as the netCDF dimension name.
 However the GGXF specification does not need to enforce any particular naming convention for those dimensions.
 What matter is their order, not their name. In a netCDF file, dimensions are listed in what looks like a reverse order
