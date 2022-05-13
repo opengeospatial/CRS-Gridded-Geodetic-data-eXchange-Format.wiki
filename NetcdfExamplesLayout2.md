@@ -329,23 +329,66 @@ netcdf VelocityGrid {
 
 ## Deformation model
 Derived from annex E.5 in GGXF draft 0.91.
+Contrarily to above examples, this example contains also the GGXF-specific attributes
+(i.e. attributes defined outside CF and ACDD conventions) in order to provide a more complete example.
+GGXF-specific attributes have the same name than the corresponding attributes in the YAML file.
+GGXF attributes that can be mapped to CF or ACDD convention have been renamed according the latter.
+The main changes are:
+
+| Old name             | New name              | Comment                                                                           |
+| -------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| `ggxfVersion`        |                       | Omitted because the version is included in the `conventions` attribute.           |
+| `filename`           | `source_file`         | Assuming that it is the name of the YAML file used for producing the netCDF file. |
+| `version`            | `product_version`     | ACDD convention.                                                                  |
+| `remark`             | `title` and `summary` | Single line in `title` and remaining in `summary` attribute (ACDD convention).    |
+| `partyName`          | `institution`         | ACDD convention.                                                                  |
+| `publicationDate`    | `date_issued`         | Date format is ISO 8601:2004.                                                     |
+| `licence`            | `license`             | ACDD convention uses that spelling.                                               |
+| `southBoundLatitude` | `geospatial_lat_min`  | ACDD convention.                                                                  |
+| `westBoundLongitude` | `geospatial_lon_min`  | ACDD convention.                                                                  |
+| `northBoundLatitude` | `geospatial_lat_max`  | ACDD convention.                                                                  |
+| `eastBoundLongitude` | `geospatial_lon_max`  | ACDD convention.                                                                  |
+| `boundingPolygon`    | `geospatial_bounds`   | ACDD convention, format is WKT, CRS is EPSG:4326 (latitude/longitude axis order). |
+
+The comment on the right side said from which convention the attribute name come from.
+
+References:
+
+* [ACDD conventions](https://wiki.esipfed.org/Attribute_Convention_for_Data_Discovery_1-3#Global_Attributes)
 
 ```
 netcdf DeformationModel {
 
     // global attributes:
 
-    :conventions = "GGXF-1.0"
-    :title = "Deformation model"
-    :comment = "Defines the secular model (…snip…)"
-    :institution = "Land Information New Zealand"
-    :geospatial_lat_min =  -55.94
-    :geospatial_lat_max =  -25.89
-    :geospatial_lon_min =  160.62
-    :geospatial_lon_max = -171.23
-    :geospatial_bounds = "POLYGON ((-32.42 168.65, -34.98 168.10, …snip…))"
+    :conventions           = "GGXF-1.0"                             // CF/ACDD
+    :source_file           = "nzgd2000-20180701-subset.yaml"        // was "filename" in GGXF
+    :content               = "deformationModel"                     // GGXF
+    :product_version       = "20180701"                             // ACDD (was "version" in GGXF)
+    :title                 = "New Zealand Deformation Model"        // CF/ACDD (was "remark" in GGXF)
+    :summary               = "Defines the secular model (…snip…)"   // ACDD (was "remark" in GGXF)
+    :institution           = "Land Information New Zealand"         // ACDD (was "partyName" in GGXF)
+    :deliveryPoint         = "Level 7, Radio New Zealand House (…)" // GGXF
+    :addressCity           = "Wellington"                           // GGXF
+    :postalCode            = "6145"                                 // GGXF
+    :electronicMailAddress = "customersupport@linz.govt.nz"         // GGXF
+    :onlineResourceLinkage = "http://www.linz.govt.nz/nzgd2000"     // GGXF
+    :date_issued           = "2018-07-01"                           // ACDD (was "publicationDate" in GGXF)
+    :license = "Creative Commons Attribution 4.0 International"     // Renamed from "licence".
+    :geospatial_lat_min  =  -55.94                                  // ACDD (was "southBoundLatitude" in GGXF)
+    :geospatial_lat_max  =  -25.89                                  // ACDD (was "northBoundLatitude" in GGXF)
+    :geospatial_lon_min  =  160.62                                  // ACDD (was "westBoundLongitude" in GGXF)
+    :geospatial_lon_max  = -171.23                                  // ACDD (was "eastBoundLongitude" in GGXF)
+    :geospatial_bounds   = "POLYGON ((-32.42 168.65, -34.98 168…))" // ACDD (was "boundingPolygon" in GGXF)
+    :interpolationCrsWkt = "GEOGCRS[\"NZGD2000\", …]"               // GGXF
+    :sourceCrsWkt        = "GEOGCRS[\"NZGD2000\", …]"               // GGXF
+    :targetCrsWkt        = "GEOGCRS[\"ITRF96\", …]"                 // GGXF
+    :operationAccuracy   = 0.01                                     // GGXF
+    :uncertaintyMeasure_horizontal = "2CEP"                         // GGXF
+    :uncertaintyMeasure_vertical   = "2SE"                          // GGXF
+    :deformationApplicationMethod  = "addition"                     // GGXF
+    :interpolationMethod           = "bilinear"                     // GGXF
 
-    // Other attributes (in particular CRS definitions) omitted for brevity.
     // A key information is that the "displacement" parameter contains values
     // along the direction of the source CRS axes. We need an unambiguous
     // mapping from "displacement" values to CRS axis. This mapping is:
