@@ -117,7 +117,8 @@ variables:
         axis:crs = "targetCRS"
     offset(j, i, axis)
 
-axis = 1, 0
+data:
+    axis = 1, 0
 ```
 
 
@@ -160,9 +161,9 @@ netcdf GeoidModelExample {
     :institution = "National Geospatial Information"
 
     // Other attributes (in particular CRS definitions) omitted for brevity.
-    // A key information is that the target CRS has only one dimension, so
-    // the axis on which to assign values from the "geoidHeight" parameter
-    // is unambiguous. Consequently an 'axis' dimension is not needed here.
+    // The target CRS has only one dimension, so the axis on which to assign
+    // values from the "geoidHeight" parameter is unambiguous.
+    // But this example declares it anyway.
 
     group: SA_geoid_2010 {
         // group attributes:
@@ -175,13 +176,16 @@ netcdf GeoidModelExample {
 
         variables:
             axis(axis)
-                axis::crs = "targetCRS"
-                // Contains only one value, which is 0.
+                axis:crs = "targetCRS"
+                // Contains only one value, which is 0 (see "data" below).
 
             float geoidHeight(j, i, axis)
                 geoidHeight:long_name = "SA geoid 2010"
                 geoidHeight:units = "metre"
                 // Other attributes ('unitSiRatio', etc.) omitted for brevity.
+
+        data:
+            axis = 0
     }
 }
 ```
@@ -209,8 +213,8 @@ netcdf GeographicOffsetsExample {
     // We need an unambiguous mapping from "offset" values to CRS axis.
     // This mapping is:
     //
-    //    * offset(j, i, 0) are offsets to apply on the first source CRS axis.
-    //    * offset(j, i, 1) are offsets to apply on the second source CRS axis.
+    //    * offset(j, i, 0) are offsets to apply on the source CRS axis at index `axis[0]`.
+    //    * offset(j, i, 1) are offsets to apply on the source CRS axis at index `axis[1]`.
 
     group: National_Transformation_v2_0 {
         dimensions:
@@ -218,8 +222,10 @@ netcdf GeographicOffsetsExample {
 
         variables:
             axis(axis)
-                axis::crs = "targetCRS"
-                // Values would be {1,0} is (longitude, latitude) axis order is desired.
+                axis:crs = "sourceCRS"     // The WKT of that CRS declares (latitude, longitude) axis order.
+
+        data:
+            axis = 1, 0     // Declare that values are stored in (longitude, latitude) axis order.
 
         group: CAwest {
             // group attributes:
@@ -304,8 +310,8 @@ netcdf VelocityGrid {
     // along the direction of the source CRS axes. We need an unambiguous
     // mapping from "velocity" values to CRS axis. This mapping is:
     //
-    //    * velocity(j, i, 0) are velocities along the first source CRS axis.
-    //    * velocity(j, i, 1) are velocities along the second source CRS axis.
+    //    * velocity(j, i, 0) are velocities along the source CRS axis at index `axis[0]`.
+    //    * velocity(j, i, 1) are velocities along the source CRS axis at index `axis[1]`.
 
     group: national_velocity_model {
         // group attributes:
@@ -318,10 +324,13 @@ netcdf VelocityGrid {
 
         variables:
             axis(axis)
-                axis::crs = "targetCRS"
+                axis:crs = "sourceCRS"
             float velocity(j, i, axis)
                 velocity:units = "m/yr"
                 // Other attributes ('unitSiRatio', etc.) omitted for brevity.
+
+        data:
+            axis = 1, 0     // Declare that values are stored in (longitude, latitude) axis order.
     }
 }
 ```
@@ -335,89 +344,220 @@ GGXF-specific attributes have the same name than the corresponding attributes in
 GGXF attributes that can be mapped to CF or ACDD convention have been renamed according the latter.
 The main changes are:
 
-| Old name             | New name              | Comment                                                                           |
-| -------------------- | --------------------- | --------------------------------------------------------------------------------- |
-| `ggxfVersion`        |                       | Omitted because the version is included in the `conventions` attribute.           |
-| `filename`           | `source_file`         | Assuming that it is the name of the YAML file used for producing the netCDF file. |
-| `version`            | `product_version`     | ACDD convention.                                                                  |
-| `remark`             | `title` and `summary` | Single line in `title` and remaining in `summary` attribute (ACDD convention).    |
-| `partyName`          | `institution`         | ACDD convention.                                                                  |
-| `publicationDate`    | `date_issued`         | Date format is ISO 8601:2004.                                                     |
-| `licence`            | `license`             | ACDD convention uses that spelling.                                               |
-| `southBoundLatitude` | `geospatial_lat_min`  | ACDD convention.                                                                  |
-| `westBoundLongitude` | `geospatial_lon_min`  | ACDD convention.                                                                  |
-| `northBoundLatitude` | `geospatial_lat_max`  | ACDD convention.                                                                  |
-| `eastBoundLongitude` | `geospatial_lon_max`  | ACDD convention.                                                                  |
-| `boundingPolygon`    | `geospatial_bounds`   | ACDD convention, format is WKT, CRS is EPSG:4326 (latitude/longitude axis order). |
-
-The comment on the right side said from which convention the attribute name come from.
+| Old name                | New name              | Comment                                                                           |
+| ----------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| `ggxfVersion`           |                       | Omitted because the version is included in the `conventions` attribute.           |
+| `filename`              | `source_file`         | Assuming that it is the name of the YAML file used for producing the netCDF file. |
+| `version`               | `product_version`     | ACDD convention.                                                                  |
+| `remark`                | `title` and `summary` | Single line in `title` and remaining in `summary` attribute (ACDD convention).    |
+| `partyName`             | `institution`         | ACDD convention.                                                                  |
+| `publicationDate`       | `date_issued`         | Date format is ISO 8601:2004.                                                     |
+| `licence`               | `license`             | ACDD convention uses that spelling.                                               |
+| `southBoundLatitude`    | `geospatial_lat_min`  | ACDD convention.                                                                  |
+| `westBoundLongitude`    | `geospatial_lon_min`  | ACDD convention.                                                                  |
+| `northBoundLatitude`    | `geospatial_lat_max`  | ACDD convention.                                                                  |
+| `eastBoundLongitude`    | `geospatial_lon_max`  | ACDD convention.                                                                  |
+| `boundingPolygon`       | `geospatial_bounds`   | ACDD convention, format is WKT, CRS is EPSG:4326 (latitude/longitude axis order). |
+| `onlineResourceLinkage` | `references` ?        | Open question. Could also be `creator_url` or `publisher_url`.                    |
+| `electronicMailAddress` | ?                     | Open question. Could be `creator_email` or `publisher_email`.                     |
+| `dataSource`            | `source`              | ACDD convention.                                                                  |
 
 References:
 
 * [ACDD conventions](https://wiki.esipfed.org/Attribute_Convention_for_Data_Discovery_1-3#Global_Attributes)
+
+In addition, camel case (e.g. "FooBar") is replaced by snake case (e.g. "foo_bar")
+because it seems to be the common practice in netCDF files.
+We do not need to reflect that practice in the GGXF specification however, because each language has its own preferences
+(Java, C/C++, C#, JSON and YAML use camel case, Python and netCDF use snake case, _etc_).
+Maybe we can just said that the convention of the carrier should be adopted, which is snake case on netCDF.
+
+In the netCDF structure shown below,
+the comment on the right side said from which convention the attribute name come from.
 
 ```
 netcdf DeformationModel {
 
     // global attributes:
 
-    :conventions           = "GGXF-1.0"                             // CF/ACDD
-    :source_file           = "nzgd2000-20180701-subset.yaml"        // was "filename" in GGXF
-    :content               = "deformationModel"                     // GGXF
-    :product_version       = "20180701"                             // ACDD (was "version" in GGXF)
-    :title                 = "New Zealand Deformation Model"        // CF/ACDD (was "remark" in GGXF)
-    :summary               = "Defines the secular model (…snip…)"   // ACDD (was "remark" in GGXF)
-    :institution           = "Land Information New Zealand"         // ACDD (was "partyName" in GGXF)
-    :deliveryPoint         = "Level 7, Radio New Zealand House (…)" // GGXF
-    :addressCity           = "Wellington"                           // GGXF
-    :postalCode            = "6145"                                 // GGXF
-    :electronicMailAddress = "customersupport@linz.govt.nz"         // GGXF
-    :onlineResourceLinkage = "http://www.linz.govt.nz/nzgd2000"     // GGXF
-    :date_issued           = "2018-07-01"                           // ACDD (was "publicationDate" in GGXF)
-    :license = "Creative Commons Attribution 4.0 International"     // Renamed from "licence".
-    :geospatial_lat_min  =  -55.94                                  // ACDD (was "southBoundLatitude" in GGXF)
-    :geospatial_lat_max  =  -25.89                                  // ACDD (was "northBoundLatitude" in GGXF)
-    :geospatial_lon_min  =  160.62                                  // ACDD (was "westBoundLongitude" in GGXF)
-    :geospatial_lon_max  = -171.23                                  // ACDD (was "eastBoundLongitude" in GGXF)
-    :geospatial_bounds   = "POLYGON ((-32.42 168.65, -34.98 168…))" // ACDD (was "boundingPolygon" in GGXF)
-    :interpolationCrsWkt = "GEOGCRS[\"NZGD2000\", …]"               // GGXF
-    :sourceCrsWkt        = "GEOGCRS[\"NZGD2000\", …]"               // GGXF
-    :targetCrsWkt        = "GEOGCRS[\"ITRF96\", …]"                 // GGXF
-    :operationAccuracy   = 0.01                                     // GGXF
-    :uncertaintyMeasure_horizontal = "2CEP"                         // GGXF
-    :uncertaintyMeasure_vertical   = "2SE"                          // GGXF
-    :deformationApplicationMethod  = "addition"                     // GGXF
-    :interpolationMethod           = "bilinear"                     // GGXF
+    :conventions             = "GGXF-1.0"                             // CF/ACDD
+    :source_file             = "nzgd2000-20180701-subset.yaml"        // was "filename" in YAML
+    :content                 = "deformationModel"                     // GGXF
+    :product_version         = "20180701"                             // ACDD (was "version" in YAML)
+    :title                   = "New Zealand Deformation Model"        // ACDD/CF (was "remark" in YAML)
+    :summary                 = "Defines the secular model (…snip…)"   // ACDD (was "remark" in YAML)
+    :institution             = "Land Information New Zealand"         // ACDD (was "partyName" in YAML)
+    :delivery_point          = "Level 7, Radio New Zealand House (…)" // GGXF converted to snake case
+    :address_city            = "Wellington"                           // GGXF converted to snake case
+    :postal_code             = "6145"                                 // GGXF converted to snake case
+    :electronic_mail_address = "customersupport@linz.govt.nz"         // GGXF — see "open question" in above table
+    :references              = "http://www.linz.govt.nz/nzgd2000"     // ACDD/CF — see "open question" in above table
+    :date_issued             = "2018-07-01"                           // ACDD (was "publicationDate" in YAML)
+    :license = "Creative Commons Attribution 4.0 International"       // ACDD (was "licence" in YAML).
+    :geospatial_lat_min    =  -55.94                                  // ACDD (was "southBoundLatitude" in YAML)
+    :geospatial_lat_max    =  -25.89                                  // ACDD (was "northBoundLatitude" in YAML)
+    :geospatial_lon_min    =  160.62                                  // ACDD (was "westBoundLongitude" in YAML)
+    :geospatial_lon_max    = -171.23                                  // ACDD (was "eastBoundLongitude" in YAML)
+    :geospatial_bounds     = "POLYGON ((-32.42 168.65, -34.98 168…))" // ACDD (was "boundingPolygon" in YAML)
+    :interpolation_CRS_WKT = "GEOGCRS[\"NZGD2000\", …]"               // GGXF — NZGD datum with (lat, lon) axes
+    :source_CRS_WKT        = "GEOGCRS[\"NZGD2000\", …]"               // GGXF — NZGD datum with (lat, lon, h) axes
+    :target_CRS_WKT        = "GEOGCRS[\"ITRF96\", …]"                 // GGXF — ITRF datum with (lat, lon, h) axes
+    :operation_accuracy    = 0.01                                     // GGXF converted to snake case
+    :uncertainty_measure_horizontal  = "2CEP"                         // GGXF (was "uncertaintyMeasure/horizontal")
+    :uncertainty_measure_vertical    = "2SE"                          // GGXF (was "uncertaintyMeasure/vertical")
+    :deformation_application_method  = "addition"                     // GGXF converted to snake case
+    :interpolation_method            = "bilinear"                     // GGXF converted to snake case
 
-    // A key information is that the "displacement" parameter contains values
-    // along the direction of the source CRS axes. We need an unambiguous
-    // mapping from "displacement" values to CRS axis. This mapping is:
-    //
-    //    * displacement(j, i, 0) are displacement along the first source CRS axis.
-    //    * displacement(j, i, 1) are displacement along the second source CRS axis.
+    group: nz_linz_nzgd2000-ndm-grid02 {                              // Was "ggxfGroupName" attribute in YAML
+        :title = "Secular deformation model"                          // CF/ACDD (was "remark" in YAML)
+        :time_functions_type = "velocity"                             // GGXF (was "timeFunctions/type")
+        :time_functions_reference_date = "2000-01-01T00:00:00Z"       // GGXF (was "timeFunctions/ReferenceDate")
 
-    group: nz_linz_nzgd2000-ndm-grid02 {
+        // All parameters in subgroups will inherit the dimensions, variables and data declared here.
+        // This example declares only one dimension and its associated variable: `axis`. It tells us
+        // that any grid in subgroups having `axis` in its list of dimensions will have 2 parameters
+        // per grid cell, corresponding to two axes of the CRS identified by the `axis:crs` attribute.
+        // Note that subgroups can still declare variables unrelated to axes, simply by not including
+        // `axis` in the list of dimensions of a variable.
+        //
+        // The YAML of example E.5 defines two parameters: "displacementEast" and "displacementNorth".
+        // This is implemented below by a single parameter named "displacement" augmented by the `axis`
+        // dimension for "East" and "North" component. We need a way to specify that:
+        //
+        //    * displacement(j, i, 0) is the displacement toward East  in cell at row j an column i.
+        //    * displacement(j, i, 1) is the displacement toward North in cell at row j an column i.
+        //
+        // The (j,i) part is handled by the affine coefficients together with the interpolation CRS
+        // and is not discussed here. Our focus is on the last dimension only. If a clear relationship
+        // exists between the parameters and the axes of a CRS — for example if the operation method
+        // consists in adding the parameter values to the source CRS coordinate values for obtaining
+        // the target CRS coordinate values — then:
+        //
+        //    * axis:crs attribute tells to which CRS is the relationship (source CRS in this example).
+        //    * displacement(j, i, 0) are displacements along the source CRS axis at index `axis[0]`.
+        //    * displacement(j, i, 1) are displacements along the source CRS axis at index `axis[1]`.
         dimensions:
             axis = 2
 
-        group: ndm_grid_nuvel1a_eez {
-            // group attributes:
-                :comment = "Secular deformation model derived from NUVEL-1A rotation rates."
-                // Omitted for brevity. 'affineCoeffs' would go here.
+        variables:
+            axis(axis)
+                axis:crs = "sourceCRS"  // The WKT of this CRS declares (latitude, longitude, height) axes.
+
+        data:
+            axis = 1, 0     // Declare that values are stored in (longitude, latitude) order with no height.
+
+        group: ndm_grid_nuvel1a_eez {                                 // Was "gridName" attribute in YAML
+            :title = "(…) model derived from NUVEL-1A rotation rates" // CF/ACDD (was "remark" in YAML)
+            :affine_coeffs = [-25.0, 0.0, -0.5, 158.0, 0.5, 0.0]      // GGXF converted to snake case
+            :source = "GTIFF_DIR:1:nz_linz_nzgd2000-ndm-grid02.tif"   // ACDD (was "dataSource" in YAML)
 
             dimensions:
-                i = 73
-                j = 67
+                i = 73                                                // NetCDF carrier (was "iNodeCount")
+                j = 67                                                // NetCDF carrier (was "jNodeCount")
 
             variables:
-                axis(axis)
-                    axis::crs = "targetCRS"
-                float displacement(j, i, axis)
-                    displacement:units = "metre"
-                    // Other attributes ('unitSiRatio', etc.) omitted for brevity.
+                float displacement(j, i, axis)                        // Combine "displacementNorth" and "…East"
+                    displacement:units = "metre"                      // ACDD/CF (was "lengthUnit" in YAML)
+                    displacement:unit_SI_ratio = 1.0                  // GGXF converted to snake case
 
-            // Nested and sibling groups omitted for brevity.
+            group: ndm_grid_igns2011_nz {                             // Was "gridName" attribute in YAML
+                :title = "(…) model derived from GNS model 2011 V4"   // CF/ACDD (was "remark" in YAML)
+                :affine_coeffs = [-33.0, 0.0, -0.1, 165.5, 0.1, 0.0]  // GGXF converted to snake case
+                :source = "GTIFF_DIR:2:nz_linz_nzgd2000-ndm-grid (…)" // ACDD (was "dataSource" in YAML)
+
+                dimensions:
+                    i = 141                                           // NetCDF carrier (was "iNodeCount")
+                    j = 151                                           // NetCDF carrier (was "jNodeCount")
+            }
         }
     }
+
+    // New group here defines new `axis` dimension, similar to the one in previous group
+    // but now mapping 3 axes instead of 2. For all subgroups in this group:
+    //
+    //    * displacement(j, i, 0) are displacements along the source CRS axis at index `axis[0]` (longitude).
+    //    * displacement(j, i, 1) are displacements along the source CRS axis at index `axis[1]` (latitude).
+    //    * displacement(j, i, 2) are displacements along the source CRS axis at index `axis[2]` (height).
+
+    group: nz_linz_nzgd2000-ds20090715-grid011 {                      // Was "ggxfGroupName" attribute in YAML
+        :title = "Dusky Sound (Fiordland) earthquake July 2009"       // CF/ACDD (was "remark" in YAML)
+        :time_functions_*                                             // TODO
+
+        dimensions:
+            axis = 3                    // Note the change (dimension length in previous group was 2).
+
+        variables:
+            axis(axis)
+                axis:crs = "sourceCRS"  // The WKT of this CRS declares (latitude, longitude, height) axes.
+
+        data:
+            axis = 1, 0, 2   // Declare that values are stored in (longitude, latitude, height) axis order.
+
+        group: patch_ds_20090715_grid_ds_P0_L1 {                      // Was "gridName" attribute in YAML
+            :affine_coeffs = [-50.125, 0.0, -0.125, 165.4, 0.15, 0.0] // GGXF converted to snake case
+            :source = "GTIFF_DIR:1:nz_linz_nzgd2000-ds20090715-(…)"   // ACDD (was "dataSource" in YAML)
+
+            dimensions:
+                i = 11                                                // NetCDF carrier (was "iNodeCount")
+                j = 11                                                // NetCDF carrier (was "jNodeCount")
+
+            variables:
+                float displacement(j, i, axis)                        // Combine "displacementNorth", "…East" and "…Up"
+                    displacement:units = "metre"                      // ACDD/CF (was "lengthUnit" in YAML)
+                    displacement:unit_SI_ratio = 1.0                  // GGXF converted to snake case
+    }
+
+    // Following group was not in original E.5 example.
+    // New group with new `axis` dimension, this time having only one dimension:
+    //
+    //    * displacement(j, i, 0) are displacements along the source CRS axis at index `axis[0]` (height).
+
+    group: nz_linz_nzgd2000-ka20161114-grid03 {                       // Was "ggxfGroupName" attribute in YAML
+        :title = "Kaikoura earthquake,  14 November 2016"             // CF/ACDD (was part of "remark" in YAML)
+        :source = "(…) based on GPS, InSAR, and LiDAR data (…) "      // ACDD (was part of "remark" in YAML)
+        :product_version = "Model 002, 23 June 2017"                  // ACDD (was part of "remark" in YAML)
+        :time_functions_type = "step"                                 // GGXF (was "timeFunctions/type")
+        :time_functions_event_date = "2016-11-14T00:00:00Z"           // GGXF (was "timeFunctions/EventDate")
+        :time_functions_reference_date = "2017-01-01T00:00:00Z"       // GGXF (was "timeFunctions/ReferenceDate")
+        :interpolation_method = "bilinear"                            // GGXF converted to snake case
+
+        dimensions:
+            axis = 1                    // Note the change (dimension length in previous group was 3).
+
+        variables:
+            axis(axis)
+                axis:crs = "sourceCRS"  // The WKT of this CRS declares (latitude, longitude, height) axes.
+
+        data:
+            axis = 2                    // Declare that the single axis used is the one at index 2 (height).
+
+        group: patch_ka_20161114_grid_ka_20161114co_v_l1 {            // Was "gridName" attribute in YAML
+            :affine_coeffs = [-34.25, 0.0, -0.125, 166.3, 0.15, 0.0]  // GGXF converted to snake case
+            :source = "GTIFF_DIR:1:nz_linz_nzgd2000-ka20161114-(…)"   // ACDD (was "dataSource" in YAML)
+
+            dimensions:
+                i = 86                                                // NetCDF carrier (was "iNodeCount")
+                j = 108                                               // NetCDF carrier (was "jNodeCount")
+
+            variables:
+                float displacement(j, i, axis)                        // Was "displacementUp" in YAML
+                    displacement:units = "metre"                      // ACDD/CF (was "lengthUnit" in YAML)
+                    displacement:unit_SI_ratio = 1.0                  // GGXF converted to snake case
+
+        group: patch_ka_20161114_grid_ka_20161114co_v_l2 {            // Was "gridName" attribute in YAML
+            :parent_grid_name = "(…)_grid_ka_20161114co_v_l1"         // GGXF converted to snake case
+            :affine_coeffs = [-41.0625, 0, -0.03125, 172.225, 0…]     // GGXF converted to snake case
+            :source = "GTIFF_DIR:2:nz_linz_nzgd2000-ka20161114-(…)"   // ACDD (was "dataSource" in YAML)
+
+            dimensions:
+                i = 74                                                // NetCDF carrier (was "iNodeCount")
+                j = 67                                                // NetCDF carrier (was "jNodeCount")
+
+            variables:
+                float displacement(j, i, axis)                        // Was "displacementUp" in YAML
+                    displacement:units = "metre"                      // ACDD/CF (was "lengthUnit" in YAML)
+                    displacement:unit_SI_ratio = 1.0                  // GGXF converted to snake case
+    }
+
 }
 ```
